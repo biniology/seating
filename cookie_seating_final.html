@@ -1,0 +1,330 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);background:transparent}
+.app{padding:1rem 0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+
+.section-upload{background:#EAF3DE;border:0.5px solid #97C459;border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.section-turn{background:#E6F1FB;border:0.5px solid #85B7EB;border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.section-seats{background:#FAEEDA;border:0.5px solid #EF9F27;border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.section-misc{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+
+.panel-title{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.upload-title-color{color:#27500A}
+.turn-title-color{color:#0C447C}
+.seats-title-color{color:#633806}
+.misc-title-color{color:var(--color-text-secondary)}
+
+button{cursor:pointer;font-size:13px;font-weight:500;padding:7px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);transition:background .15s}
+button:hover{background:var(--color-background-secondary)}
+button:active{transform:scale(.98)}
+button.primary{background:#27500A;color:#EAF3DE;border-color:#27500A}
+button.primary:hover{opacity:.88}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:rgba(255,255,255,0.6);border-radius:var(--border-radius-md);padding:10px 12px;border:0.5px solid rgba(255,255,255,0.8)}
+.stat-label{font-size:11px;color:#0C447C;margin-bottom:2px}
+.stat-val{font-size:22px;font-weight:500;color:#042C53}
+
+.turn-name-display{font-size:22px;font-weight:500;color:#042C53;margin-bottom:4px}
+.turn-meta{font-size:12px;color:#185FA5;margin-top:2px}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;margin-right:4px;margin-bottom:6px}
+.badge-purple{background:#EEEDFE;color:#3C3489}
+.badge-blue{background:#E6F1FB;color:#0C447C}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+
+.upload-zone{border:1.5px dashed #97C459;border-radius:var(--border-radius-lg);padding:18px 16px;text-align:center;cursor:pointer;transition:background .15s;position:relative;background:rgba(255,255,255,0.5)}
+.upload-zone:hover,.upload-zone.drag-over{background:rgba(255,255,255,0.85);border-color:#3B6D11}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-title{font-size:13px;font-weight:500;color:#27500A;margin-bottom:4px}
+.upload-sub{font-size:12px;color:#3B6D11}
+.upload-hint{font-size:11px;color:#639922;margin-top:8px;padding-top:8px;border-top:0.5px solid #C0DD97}
+.file-loaded{background:rgba(255,255,255,0.7);border-radius:var(--border-radius-md);padding:10px 12px;display:flex;align-items:center;gap:10px;margin-top:10px;border:0.5px solid #C0DD97}
+.file-icon{width:28px;height:28px;background:#C0DD97;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.file-name{font-size:13px;font-weight:500;color:#27500A}
+.file-count{font-size:11px;color:#3B6D11;margin-top:1px}
+.error-msg{font-size:12px;color:#A32D2D;background:#FCEBEB;border-radius:var(--border-radius-md);padding:8px 12px;margin-top:8px}
+
+.classroom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.block-card{background:rgba(255,255,255,0.7);border:0.5px solid #FAC775;border-radius:var(--border-radius-lg);padding:10px}
+.block-label{font-size:11px;font-weight:500;color:#633806;margin-bottom:8px;text-align:center}
+.seats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seat{border:0.5px solid #FAC775;border-radius:var(--border-radius-md);padding:6px 8px;min-height:60px;transition:background .12s,border-color .12s;background:rgba(255,255,255,0.6)}
+.seat.selectable{border-color:#BA7517;background:#fff;cursor:pointer}
+.seat.selectable:hover{background:#FAEEDA;border-color:#854F0B}
+.seat.occupied{background:rgba(239,159,39,0.12);cursor:default;border-color:#FAC775}
+.seat.disabled{cursor:default;opacity:.6}
+.seat-id{font-size:10px;color:#854F0B;font-family:var(--font-mono)}
+.seat-name{font-size:12px;font-weight:500;margin-top:2px;color:#412402}
+.seat-cookie{font-size:10px;color:#BA7517}
+.board{background:rgba(255,255,255,0.5);border:0.5px dashed #EF9F27;border-radius:var(--border-radius-md);padding:8px;text-align:center;font-size:12px;color:#854F0B;margin-bottom:10px}
+
+.history-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:220px;overflow-y:auto}
+.history-item{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)}
+.history-num{font-size:11px;font-weight:500;color:var(--color-text-secondary);min-width:18px}
+.prio-table{width:100%;border-collapse:collapse;font-size:12px}
+.prio-table th{text-align:left;padding:4px 6px;color:var(--color-text-secondary);font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary)}
+.prio-table td{padding:5px 6px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.prio-table tr.current-row td{background:#E6F1FB}
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tab{font-size:12px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary)}
+.tab.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.msg{font-size:13px;color:var(--color-text-secondary);padding:12px 0}
+@media(max-width:700px){.app{grid-template-columns:1fr}.classroom{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<h2 class="sr-only">쿠키 기반 학급 좌석 배치 프로그램</h2>
+
+<div class="app">
+  <div style="display:flex;flex-direction:column;gap:12px">
+
+    <div class="section-upload">
+      <div class="panel-title upload-title-color">학생 파일 업로드</div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" accept=".csv,.txt" id="fileInput" onchange="handleFile(this.files[0])">
+        <div style="width:30px;height:30px;margin:0 auto 8px;background:#C0DD97;border-radius:8px;display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M9 3v8M5 7l4-4 4 4" stroke="#27500A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14h12" stroke="#27500A" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="upload-title">CSV 파일을 드래그하거나 클릭</div>
+        <div class="upload-sub">.csv 또는 .txt 파일</div>
+        <div class="upload-hint">형식: 이름,쿠키수 (한 줄에 한 명)</div>
+      </div>
+      <div id="fileInfo" style="display:none" class="file-loaded">
+        <div class="file-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9H3V2z" stroke="#27500A" stroke-width="1" stroke-linejoin="round"/><path d="M10 2v3h3" stroke="#27500A" stroke-width="1"/></svg></div>
+        <div><div class="file-name" id="fileName"></div><div class="file-count" id="fileCount"></div></div>
+        <button onclick="clearFile()" style="margin-left:auto;padding:4px 8px;font-size:11px">제거</button>
+      </div>
+      <div id="errorMsg" style="display:none" class="error-msg"></div>
+      <div class="btn-row">
+        <button class="primary" onclick="startDraw()" id="startBtn" disabled>우선순위 생성</button>
+        <button onclick="reroll()" id="rerollBtn" disabled>동점 재추첨</button>
+        <button onclick="resetSeats()" id="resetBtn" disabled>초기화</button>
+      </div>
+    </div>
+
+    <div class="section-turn">
+      <div class="panel-title turn-title-color">현재 차례</div>
+      <div id="turnBadges" style="min-height:22px;margin-bottom:6px"></div>
+      <div id="turnName" class="turn-name-display" style="color:#185FA5;font-size:13px">파일을 업로드한 뒤 우선순위를 생성하세요.</div>
+      <div id="turnMeta" class="turn-meta"></div>
+    </div>
+
+    <div class="section-misc">
+      <div class="panel-title misc-title-color">진행 현황</div>
+      <div class="stat-grid" style="margin-bottom:12px">
+        <div class="stat" style="background:var(--color-background-secondary);border:none"><div class="stat-label" style="color:var(--color-text-secondary)">배정 완료</div><div class="stat-val" id="statAssigned" style="color:var(--color-text-primary)">0</div></div>
+        <div class="stat" style="background:var(--color-background-secondary);border:none"><div class="stat-label" style="color:var(--color-text-secondary)">남은 좌석</div><div class="stat-val" id="statRemaining" style="color:var(--color-text-primary)">34</div></div>
+      </div>
+      <button onclick="exportCSV()" style="width:100%">CSV 내보내기</button>
+    </div>
+
+  </div>
+
+  <div class="section-seats">
+    <div class="panel-title seats-title-color">좌석 배치도</div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('seats',this)">좌석 선택</button>
+      <button class="tab" onclick="switchTab('priority',this)">우선순위표</button>
+      <button class="tab" onclick="switchTab('history',this)">선택 기록</button>
+    </div>
+
+    <div class="tab-pane active" id="tab-seats">
+      <div class="board">칠판 / 교탁</div>
+      <div class="classroom" id="classroom"></div>
+    </div>
+    <div class="tab-pane" id="tab-priority">
+      <div id="priorityTable"><div class="msg">우선순위를 생성하면 여기에 표시됩니다.</div></div>
+    </div>
+    <div class="tab-pane" id="tab-history">
+      <div id="historyList"><div class="msg">아직 기록이 없습니다.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BLOCKS=[
+  {label:"1분단",ids:["A1","A2","A3","A4","A5","A6","A7","A8"]},
+  {label:"2분단",ids:["B1","B2","B3","B4","B5","B6","B7","B8","B9","B10"]},
+  {label:"3분단",ids:["C1","C2","C3","C4","C5","C6","C7","C8"]},
+  {label:"4분단",ids:["D1","D2","D3","D4","D5","D6","D7","D8"]},
+];
+const ALL_SEATS=BLOCKS.flatMap(b=>b.ids);
+let rawStudents=[],students=[],turnIndex=0,history=[];
+
+const zone=document.getElementById('uploadZone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over');});
+zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag-over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+
+function handleFile(file){
+  if(!file)return;
+  const errEl=document.getElementById('errorMsg');errEl.style.display='none';
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const parsed=parseCSV(e.target.result);
+    if(parsed.error){errEl.textContent=parsed.error;errEl.style.display='block';return;}
+    rawStudents=parsed.students;
+    document.getElementById('fileInfo').style.display='flex';
+    document.getElementById('fileName').textContent=file.name;
+    document.getElementById('fileCount').textContent=`${rawStudents.length}명 인식됨`;
+    document.getElementById('startBtn').disabled=false;
+    students=[];turnIndex=0;history=[];
+    renderAll();
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+function clearFile(){
+  rawStudents=[];students=[];turnIndex=0;history=[];
+  document.getElementById('fileInfo').style.display='none';
+  document.getElementById('errorMsg').style.display='none';
+  document.getElementById('fileInput').value='';
+  ['startBtn','rerollBtn','resetBtn'].forEach(id=>document.getElementById(id).disabled=true);
+  renderAll();
+}
+
+function parseCSV(text){
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const out=[];
+  lines.forEach((line,i)=>{
+    if(i===0&&(line.includes('이름')||line.includes('name')||isNaN(line.split(',')[1])))return;
+    const parts=line.split(',');
+    const name=(parts[0]||'').trim().replace(/^"|"$/g,'');
+    const cookies=parseInt((parts[1]||'').trim().replace(/^"|"$/g,''),10);
+    if(name&&!isNaN(cookies))out.push({id:`${name}-${i}`,name,cookies,tiePriority:null,seat:null});
+  });
+  if(!out.length)return{error:'학생 데이터를 읽을 수 없습니다. 형식을 확인하세요 (이름,쿠키수).'};
+  return{students:out};
+}
+
+function assignPriorities(list){
+  const groups={};
+  list.forEach(s=>{if(!groups[s.cookies])groups[s.cookies]=[];groups[s.cookies].push(s);});
+  const result=[];
+  Object.values(groups).forEach(grp=>{
+    if(grp.length===1){result.push({...grp[0],tiePriority:1});return;}
+    [...grp].map(s=>({s,r:Math.random()})).sort((a,b)=>a.r-b.r).forEach((item,i)=>result.push({...item.s,tiePriority:i+1}));
+  });
+  return result.sort((a,b)=>b.cookies!==a.cookies?b.cookies-a.cookies:a.tiePriority-b.tiePriority);
+}
+
+function startDraw(){
+  if(!rawStudents.length)return;
+  students=assignPriorities(rawStudents.map(s=>({...s,id:`${s.name}-${Date.now()}-${Math.random()}`,tiePriority:null,seat:null})));
+  turnIndex=0;history=[];
+  document.getElementById('rerollBtn').disabled=false;
+  document.getElementById('resetBtn').disabled=false;
+  renderAll();
+}
+
+function reroll(){
+  students=assignPriorities(students.map(s=>({...s,id:`${s.name}-${Date.now()}-${Math.random()}`,tiePriority:null,seat:null})));
+  turnIndex=0;history=[];renderAll();
+}
+
+function resetSeats(){
+  students=students.map(s=>({...s,seat:null}));turnIndex=0;history=[];renderAll();
+}
+
+function pickSeat(seatId){
+  const cur=students[turnIndex];
+  if(!cur||students.some(s=>s.seat===seatId))return;
+  students[turnIndex]={...cur,seat:seatId};
+  history.push({name:cur.name,seatId,cookies:cur.cookies});
+  turnIndex++;
+  renderAll();
+}
+
+function getOccupied(){const m={};students.forEach(s=>{if(s.seat)m[s.seat]=s;});return m;}
+
+function renderTurnPanel(){
+  const cur=students[turnIndex]||null;
+  const badges=document.getElementById('turnBadges');
+  const nameEl=document.getElementById('turnName');
+  const metaEl=document.getElementById('turnMeta');
+  if(cur){
+    badges.innerHTML=`<span class="badge badge-purple">${turnIndex+1}번째</span><span class="badge badge-blue">쿠키 ${cur.cookies}</span><span class="badge badge-amber">동점순위 ${cur.tiePriority}</span>`;
+    nameEl.style.fontSize='22px';nameEl.style.color='#042C53';
+    nameEl.textContent=cur.name;
+    metaEl.textContent='빈 좌석을 클릭하면 배정됩니다.';
+  } else if(students.length>0){
+    badges.innerHTML='';
+    nameEl.style.fontSize='16px';nameEl.style.color='#185FA5';
+    nameEl.textContent='모든 학생 배정 완료!';
+    metaEl.textContent='';
+  } else {
+    badges.innerHTML='';
+    nameEl.style.fontSize='13px';nameEl.style.color='#185FA5';
+    nameEl.textContent='파일을 업로드한 뒤 우선순위를 생성하세요.';
+    metaEl.textContent='';
+  }
+}
+
+function renderStats(){
+  const occupied=getOccupied();
+  document.getElementById('statAssigned').textContent=students.filter(s=>s.seat).length;
+  document.getElementById('statRemaining').textContent=ALL_SEATS.filter(id=>!occupied[id]).length;
+}
+
+function renderClassroom(){
+  const cur=students[turnIndex]||null;
+  const occupied=getOccupied();
+  const cls=document.getElementById('classroom');cls.innerHTML='';
+  BLOCKS.forEach(block=>{
+    const bc=document.createElement('div');bc.className='block-card';
+    bc.innerHTML=`<div class="block-label">${block.label}<span style="font-size:10px;margin-left:4px;color:#BA7517">${block.ids.length}석</span></div>`;
+    const grid=document.createElement('div');grid.className='seats-grid';
+    block.ids.forEach(sid=>{
+      const occ=occupied[sid];
+      const canSelect=cur&&!occ;
+      const div=document.createElement('div');
+      div.className='seat'+(occ?' occupied':canSelect?' selectable':' disabled');
+      div.innerHTML=`<div class="seat-id">${sid}</div><div class="seat-name">${occ?occ.name:'빈자리'}</div><div class="seat-cookie">${occ?occ.cookies+' 쿠키':''}</div>`;
+      if(canSelect)div.onclick=()=>pickSeat(sid);
+      grid.appendChild(div);
+    });
+    bc.appendChild(grid);cls.appendChild(bc);
+  });
+}
+
+function renderPriority(){
+  const pt=document.getElementById('priorityTable');
+  if(!students.length){pt.innerHTML='<div class="msg">우선순위를 생성하면 여기에 표시됩니다.</div>';return;}
+  pt.innerHTML=`<div style="overflow-x:auto"><table class="prio-table"><thead><tr><th>순번</th><th>이름</th><th>쿠키</th><th>동점순위</th><th>좌석</th></tr></thead><tbody>${
+    students.map((s,i)=>`<tr class="${i===turnIndex&&!s.seat?'current-row':''}"><td>${i+1}</td><td style="font-weight:500">${s.name}</td><td>${s.cookies}</td><td>${s.tiePriority}</td><td>${s.seat||'—'}</td></tr>`).join('')
+  }</tbody></table></div>`;
+}
+
+function renderHistory(){
+  const hl=document.getElementById('historyList');
+  if(!history.length){hl.innerHTML='<div class="msg">아직 기록이 없습니다.</div>';return;}
+  hl.innerHTML='<div class="history-list">'+history.map((h,i)=>
+    `<div class="history-item"><span class="history-num">${i+1}</span><span style="font-weight:500">${h.name}</span><span style="color:var(--color-text-secondary);font-size:11px">→</span><span>${h.seatId}</span><span style="margin-left:auto;font-size:11px;color:var(--color-text-secondary)">${h.cookies} 쿠키</span></div>`
+  ).join('')+'</div>';
+}
+
+function renderAll(){
+  renderTurnPanel();renderStats();renderClassroom();renderPriority();renderHistory();
+}
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');el.classList.add('active');
+}
+
+function exportCSV(){
+  if(!students.length){alert('데이터가 없습니다.');return;}
+  const rows=[['순번','이름','쿠키','동점순위','배정좌석'],...students.map((s,i)=>[i+1,s.name,s.cookies,s.tiePriority,s.seat||''])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='좌석배치.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),100);
+}
+
+renderAll();
+</script>
